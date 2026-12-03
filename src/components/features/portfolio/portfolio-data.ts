@@ -1,6 +1,6 @@
 // Portfolio types now live in the centralized data layer (@/data/types).
 // Re-exported here for backward compatibility with existing imports.
-export type {ProjectSection, PortfolioProject, Spec as PortfolioSpec} from '@/data/types';
+export type {ProjectSection, PortfolioProject} from '@/data/types';
 export {PROJECT_SECTION_LABELS} from '@/data/types';
 import type {ProjectSection} from '@/data/types';
 

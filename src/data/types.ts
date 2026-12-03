@@ -40,46 +40,42 @@ export const PROJECT_SECTION_LABELS: Record<ProjectSection, string> = {
     'docking-equipment': 'Перегрузочная техника',
 };
 
-export interface Spec {
-    label: string;
-    value: string;
-}
+/** A single human-readable specification line, e.g. "До 500 кг" or "Размеры: 4000x2000". */
+export type Spec = string;
 
 /**
- * Coerce arbitrary spec entries into clean {label, value} pairs.
- * Tolerates legacy/partial shapes coming from the backend: plain strings,
- * missing or non-string fields, and common alias keys (name/title/text/…).
- * Entries that carry no usable text at all are dropped.
+ * Coerce arbitrary spec entries into plain strings.
+ * Tolerates legacy {label, value} objects coming from older backend data:
+ * both fields -> 'label: value', a single field -> that text, plain strings
+ * and numbers pass through. Empty/unusable entries are dropped.
  */
-export function normalizeSpecs(input: unknown): Spec[] {
+export function normalizeSpecs(input: unknown): string[] {
     if (!Array.isArray(input)) return [];
     const asText = (v: unknown): string => {
-        if (typeof v === 'string') return v;
+        if (typeof v === 'string') return v.trim();
         if (typeof v === 'number' && Number.isFinite(v)) return String(v);
         return '';
     };
     const pick = (e: Record<string, unknown>, keys: string[]): string => {
         for (const k of keys) {
-            const v = asText(e[k]).trim();
+            const v = asText(e[k]);
             if (v) return v;
         }
         return '';
     };
     return input
-        .map((entry): Spec | null => {
-            if (typeof entry === 'string') {
-                const v = entry.trim();
-                return v ? {label: '', value: v} : null;
-            }
+        .map((entry): string => {
+            if (typeof entry === 'string' || typeof entry === 'number') return asText(entry);
             if (entry && typeof entry === 'object') {
                 const e = entry as Record<string, unknown>;
                 const label = pick(e, ['label', 'name', 'title', 'key', 'param']);
                 const value = pick(e, ['value', 'val', 'text', 'description']);
-                if (label || value) return {label, value};
+                if (label && value) return `${label}: ${value}`;
+                return label || value;
             }
-            return null;
+            return '';
         })
-        .filter((s): s is Spec => s !== null);
+        .filter(Boolean);
 }
 
 /** Flexible pricing: numeric price in BYN + "price on request" flag. */
@@ -192,7 +188,7 @@ export function toProductCard(item: CatalogProduct): ProductCard {
         subtitle: item.subtitle,
         badgeText: item.badgeText,
         badgeStyle: item.badgeStyle,
-        specs: item.specs.map((s) => (s.label ? `${s.label}: ${s.value}` : s.value)),
+        specs: item.specs.filter(Boolean),
         price: formatPrice(item),
         productActionKey: item.productActionKey ?? item.id,
         image: item.images[0] ?? '',

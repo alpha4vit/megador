@@ -7,13 +7,24 @@ import {Section} from '@/components/ui/section';
 import {Container} from '@/components/ui/container';
 import {Project, SplitPortfolio} from '@/components/features/split-portfolio';
 import ColorSelector, {ColorCollections} from '@/components/features/color-selector';
-import ProductPricingGrid from '@/components/features/product-pricing-grid';
+import ProductPricingGrid, {type PricingFeature} from '@/components/features/product-pricing-grid';
 import ControlTypesSection from '@/components/features/control-types-section';
 import InstallationMethods from "@/components/features/installationMethods";
 import { useFeedbackModal } from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
 import {formatPrice, projectTitle} from '@/data/types';
+
+/** Specs are plain strings; a leading 'Label:' fills the grid's label column when present. */
+function specToFeature(spec: string): PricingFeature {
+    const idx = spec.indexOf(':');
+    if (idx > 0) {
+        const label = spec.slice(0, idx).trim();
+        const value = spec.slice(idx + 1).trim();
+        if (label && value) return {label, value};
+    }
+    return {label: '', value: spec};
+}
 
 export default function RollerGatesPage() {
     const { openModal } = useFeedbackModal();
@@ -52,7 +63,7 @@ export default function RollerGatesPage() {
         subtitle: item.subtitle,
         badgeText: item.badgeText,
         badgeStyle: item.badgeStyle,
-        features: item.specs,
+        features: item.specs.map(specToFeature),
         price: formatPrice(item),
         productActionKey: item.productActionKey ?? item.id,
     }));

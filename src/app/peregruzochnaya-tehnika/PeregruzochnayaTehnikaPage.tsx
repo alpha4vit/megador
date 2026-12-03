@@ -13,7 +13,7 @@ import {SplitPortfolio, type Project} from '@/components/features/split-portfoli
 import {useFeedbackModal} from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
-import {formatPrice, projectTitle, type CatalogProduct, type Spec} from '@/data/types';
+import {formatPrice, projectTitle, type CatalogProduct} from '@/data/types';
 
 const HERO_IMAGE = '/main/webp/main-preview.webp';
 
@@ -48,9 +48,6 @@ const levelerComparisonRows: {characteristic: string; sl: string; tl: string; wi
     {characteristic: 'Ориентир по бюджету', sl: 'Базовый бюджет', tl: 'Расширенные возможности', winner: 'sl'},
 ];
 
-function specText(specs: Spec[] | undefined): string {
-    return (specs ?? []).map((s) => (s.label ? `${s.label}: ${s.value}` : s.value)).join(' · ');
-}
 
 interface ShowcaseBenefit {
     icon: LucideIcon;
@@ -206,7 +203,7 @@ export default function PeregruzochnayaTehnikaPage() {
             productInfo: {
                 name: product.title,
                 price: formatPrice(product),
-                specs: product.specs.map((s) => specText([s])),
+                specs: product.specs,
             },
             title: `Консультация: ${product.title}`,
             subtitle: 'Расскажите о задаче — подберём оборудование и рассчитаем проект',

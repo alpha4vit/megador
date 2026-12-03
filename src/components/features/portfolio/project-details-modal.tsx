@@ -159,17 +159,19 @@ export function ProjectDetailsModal({project, onClose, onCta}: ProjectDetailsMod
 
             <p className="text-sm text-gray-600 leading-relaxed mb-6">{shown.description}</p>
 
-            <div className="mb-6">
-                <h3 className="text-sm font-bold text-[#2F3E46] mb-3">Характеристики</h3>
-                <dl className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
-                    {shown.specs.map((spec) => (
-                        <div key={spec.label} className="flex justify-between gap-4 px-4 py-2.5 bg-white">
-                            <dt className="text-xs text-gray-500">{spec.label}</dt>
-                            <dd className="text-xs font-medium text-[#2F3E46] text-right">{spec.value}</dd>
-                        </div>
-                    ))}
-                </dl>
-            </div>
+            {shown.specs.length > 0 && (
+                <div className="mb-6">
+                    <h3 className="text-sm font-bold text-[#2F3E46] mb-3">Характеристики</h3>
+                    <ul className="space-y-1.5">
+                        {shown.specs.map((spec, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                                <span className="w-1.5 h-1.5 bg-gray-300 rounded-full mt-1.5 flex-shrink-0"/>
+                                {spec}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             {shown.badges.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-6">

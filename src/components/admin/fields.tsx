@@ -2,7 +2,6 @@
 
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Check, ChevronDown, ImagePlus, Star, Trash2, X} from 'lucide-react';
-import type {Spec} from '@/data/types';
 import {apiImportImage, apiUploadImage} from '@/data/apiClient';
 
 export function Field({label, children, hint}: {label: string; children: ReactNode; hint?: string}) {
@@ -184,24 +183,18 @@ export function PriceFields({
     );
 }
 
-/** Key-value editor for dynamic specifications (Характеристики). */
-export function SpecEditor({specs, onChange}: {specs: Spec[]; onChange: (specs: Spec[]) => void}) {
-    const update = (i: number, patch: Partial<Spec>) =>
-        onChange(specs.map((s, idx) => (idx === i ? {...s, ...patch} : s)));
+/** List editor for plain-text specifications (Характеристики). */
+export function SpecEditor({specs, onChange}: {specs: string[]; onChange: (specs: string[]) => void}) {
+    const update = (i: number, value: string) =>
+        onChange(specs.map((s, idx) => (idx === i ? value : s)));
     return (
         <div className="space-y-2">
             {specs.map((spec, i) => (
                 <div key={i} className="flex items-center gap-2">
                     <TextInput
-                        value={spec.label}
-                        onChange={(e) => update(i, {label: e.target.value})}
-                        placeholder="Характеристика (напр. Размеры)"
-                        className="w-2/5"
-                    />
-                    <TextInput
-                        value={spec.value}
-                        onChange={(e) => update(i, {value: e.target.value})}
-                        placeholder="Значение (напр. 4000x2000)"
+                        value={spec}
+                        onChange={(e) => update(i, e.target.value)}
+                        placeholder="Характеристика (напр. До 500 кг)"
                         className="flex-1"
                     />
                     <button
@@ -216,7 +209,7 @@ export function SpecEditor({specs, onChange}: {specs: Spec[]; onChange: (specs: 
             ))}
             <button
                 type="button"
-                onClick={() => onChange([...specs, {label: '', value: ''}])}
+                onClick={() => onChange([...specs, ''])}
                 className="text-sm font-semibold text-[#E65F2B] hover:underline"
             >
                 + Добавить характеристику
@@ -224,6 +217,9 @@ export function SpecEditor({specs, onChange}: {specs: Spec[]; onChange: (specs: 
         </div>
     );
 }
+
+/** Matches the backend multipart limit (spring.servlet.multipart.max-file-size). */
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 
 /**
  * Photo manager: multiple image URLs + local file uploads (converted to
@@ -242,9 +238,18 @@ export function ImageManager({images, onChange, onError}: {images: string[]; onC
     const addFiles = async (files: FileList | null) => {
         if (!files) return;
         const valid = Array.from(files).filter((f) => f.type.startsWith('image/'));
-        if (valid.length === 0) return;
-        setUploading((n) => n + valid.length);
-        for (const file of valid) {
+        const oversized = valid.filter((f) => f.size > MAX_IMAGE_BYTES);
+        if (oversized.length > 0) {
+            onError?.(
+                oversized.length === 1
+                    ? `Файл «${oversized[0].name}» больше 25 МБ — выберите изображение меньшего размера`
+                    : `${oversized.length} файла превышают лимит 25 МБ`,
+            );
+        }
+        const allowed = valid.filter((f) => f.size <= MAX_IMAGE_BYTES);
+        if (allowed.length === 0) return;
+        setUploading((n) => n + allowed.length);
+        for (const file of allowed) {
             try {
                 const uploaded = await apiUploadImage(file);
                 onChange([...imagesRef.current, uploaded.url]);

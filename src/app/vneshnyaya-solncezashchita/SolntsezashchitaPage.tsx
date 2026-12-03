@@ -194,9 +194,9 @@ function SeriesCard({product, onCta}: {product: CatalogProduct; onCta: () => voi
                     {product.specs.length > 0 && (
                         <li className="pt-2 mt-2 border-t border-gray-100 space-y-1.5">
                             {product.specs.map((s, i) => (
-                                <div key={i} className="flex justify-between gap-3 text-sm">
-                                    <span className="text-gray-500">{s.label}</span>
-                                    <span className="font-medium text-[#2F3E46] text-right">{s.value}</span>
+                                <div key={i} className="flex items-start gap-2 text-sm">
+                                    <Check className="w-4 h-4 text-[#E65F2B] mt-0.5 flex-shrink-0"/>
+                                    <span className="text-gray-600">{s}</span>
                                 </div>
                             ))}
                         </li>

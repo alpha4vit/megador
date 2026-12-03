@@ -122,11 +122,8 @@ export function ItemEditor({config, initial, onSave, onClose}: ItemEditorProps) 
         if (!isValid) return;
         const entity = {...draft};
         if ('specs' in entity) {
-            // Backend requires every spec to have a non-blank `value`.
-            // A row with only a label is kept as a value-only spec so its text is not lost.
-            entity.specs = normalizeSpecs(entity.specs).map((s) =>
-                s.value.trim() ? s : {label: '', value: s.label},
-            );
+            // Specs are plain strings; backend rejects blank entries.
+            entity.specs = normalizeSpecs(entity.specs);
         }
         if (isProject && 'badges' in entity) {
             (entity as PortfolioProject).badges = badgesText.split(',').map((b) => b.trim()).filter(Boolean);
