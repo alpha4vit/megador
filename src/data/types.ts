@@ -45,6 +45,43 @@ export interface Spec {
     value: string;
 }
 
+/**
+ * Coerce arbitrary spec entries into clean {label, value} pairs.
+ * Tolerates legacy/partial shapes coming from the backend: plain strings,
+ * missing or non-string fields, and common alias keys (name/title/text/…).
+ * Entries that carry no usable text at all are dropped.
+ */
+export function normalizeSpecs(input: unknown): Spec[] {
+    if (!Array.isArray(input)) return [];
+    const asText = (v: unknown): string => {
+        if (typeof v === 'string') return v;
+        if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+        return '';
+    };
+    const pick = (e: Record<string, unknown>, keys: string[]): string => {
+        for (const k of keys) {
+            const v = asText(e[k]).trim();
+            if (v) return v;
+        }
+        return '';
+    };
+    return input
+        .map((entry): Spec | null => {
+            if (typeof entry === 'string') {
+                const v = entry.trim();
+                return v ? {label: '', value: v} : null;
+            }
+            if (entry && typeof entry === 'object') {
+                const e = entry as Record<string, unknown>;
+                const label = pick(e, ['label', 'name', 'title', 'key', 'param']);
+                const value = pick(e, ['value', 'val', 'text', 'description']);
+                if (label || value) return {label, value};
+            }
+            return null;
+        })
+        .filter((s): s is Spec => s !== null);
+}
+
 /** Flexible pricing: numeric price in BYN + "price on request" flag. */
 export interface Priceable {
     /** Price in BYN. Ignored when priceOnRequest is true. */

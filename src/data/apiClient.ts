@@ -1,4 +1,5 @@
 import type {CatalogProduct, PortfolioProject, ProductSection, ProjectSection} from './types';
+import {normalizeSpecs} from './types';
 import {clearAdminToken, getAdminToken} from '@/lib/admin-auth';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
@@ -29,9 +30,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 // ---------- Catalog products ----------
 
-export function apiGetProducts(section?: ProductSection): Promise<CatalogProduct[]> {
+export async function apiGetProducts(section?: ProductSection): Promise<CatalogProduct[]> {
     const qs = section ? `?section=${encodeURIComponent(section)}` : '';
-    return request<CatalogProduct[]>(`/api/v1/products${qs}`);
+    const products = await request<CatalogProduct[]>(`/api/v1/products${qs}`);
+    return products.map((p) => ({...p, specs: normalizeSpecs(p.specs)}));
 }
 
 export function apiCreateProduct(product: CatalogProduct): Promise<CatalogProduct> {
@@ -48,12 +50,13 @@ export function apiDeleteProduct(id: string): Promise<void> {
 
 // ---------- Portfolio projects ----------
 
-export function apiGetProjects(section?: ProjectSection, onlyServicePage?: boolean): Promise<PortfolioProject[]> {
+export async function apiGetProjects(section?: ProjectSection, onlyServicePage?: boolean): Promise<PortfolioProject[]> {
     const params = new URLSearchParams();
     if (section) params.set('section', section);
     if (onlyServicePage) params.set('onlyServicePage', 'true');
     const qs = params.toString();
-    return request<PortfolioProject[]>(`/api/v1/portfolio${qs ? `?${qs}` : ''}`);
+    const projects = await request<PortfolioProject[]>(`/api/v1/portfolio${qs ? `?${qs}` : ''}`);
+    return projects.map((p) => ({...p, specs: normalizeSpecs(p.specs)}));
 }
 
 export function apiCreateProject(project: PortfolioProject): Promise<PortfolioProject> {
