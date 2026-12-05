@@ -11,14 +11,9 @@ import {Button} from '@/components/ui/button';
 import {Section} from '@/components/ui/section';
 import {Container} from '@/components/ui/container';
 import ProcessMap, {type Step} from '@/components/features/process-map';
-import {SplitPortfolio, type Project} from '@/components/features/split-portfolio';
 import {useFeedbackModal} from '@/contexts/FeedbackModalContext';
-import {useSiteData} from '@/contexts/SiteDataContext';
-import {formatPrice, projectTitle, type ProjectSection} from '@/data/types';
 
 const HERO_IMAGE = '/main/webp/main-preview.webp';
-
-const SERVICE_PROJECT_SECTIONS: ProjectSection[] = ['sectional', 'sliding', 'swing', 'barriers', 'roller-gates'];
 
 const heroBadges = [
     'Оригинальные комплектующие',
@@ -129,7 +124,6 @@ const troubleshootingTabs: {id: string; label: string; items: TroubleshootingIte
 
 export default function ServicesPage() {
     const {openModal} = useFeedbackModal();
-    const {projects, hydrated} = useSiteData();
     const [activeTab, setActiveTab] = useState(troubleshootingTabs[0].id);
 
     const consultationCta = (context: string) => () =>
@@ -141,21 +135,6 @@ export default function ServicesPage() {
 
     const heroCta = consultationCta('[Страница Услуги — Вызов мастера]');
     const activeTroubleshooting = troubleshootingTabs.find((t) => t.id === activeTab) ?? troubleshootingTabs[0];
-
-    const repairProjects: Project[] = SERVICE_PROJECT_SECTIONS
-        .flatMap((section) => projects.filter((p) => p.section === section))
-        .slice(0, 6)
-        .map((item, index) => ({
-            id: index + 1,
-            title: projectTitle(item),
-            location: item.location,
-            material: item.series ? `Серия ${item.series}, цвет ${item.color}` : '',
-            automation: item.automation,
-            installationTime: item.timeline,
-            priceRange: formatPrice(item),
-            description: item.description || `Проект: ${projectTitle(item)}. Профессиональная установка с гарантией.`,
-            image: item.images[0],
-        }));
 
     return (
         <>
@@ -370,11 +349,6 @@ export default function ServicesPage() {
                     </div>
                 </Container>
             </Section>
-
-            {/* Completed Works Showcase — unified portfolio component */}
-            {hydrated && repairProjects.length > 0 && (
-                <SplitPortfolio background="white" projects={repairProjects}/>
-            )}
 
             {/* Bottom Conversion CTA — standard block */}
             <Section background="white" className="py-8 lg:py-20">
