@@ -207,13 +207,14 @@ export const Header = () => {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={openConsultation}
-                className="text-[#2F3E46] hover:text-[#E65F2B] transition-colors"
+              <Link
+                href="/uslugi"
+                className={`transition-colors font-medium ${
+                  pathname === '/uslugi' ? 'text-[#E65F2B]' : 'text-[#2F3E46] hover:text-[#E65F2B]'
+                }`}
               >
                 Услуги
-              </button>
+              </Link>
               <Link href="/portfolio" className="text-[#2F3E46] hover:text-[#E65F2B] transition-colors">
                 Портфолио
               </Link>
@@ -347,16 +348,13 @@ export const Header = () => {
             </div>
 
             {/* Other Links */}
-            <button
-              type="button"
-              className="block w-full text-left p-4 rounded-lg text-lg font-medium text-[#2F3E46] hover:bg-[#F8F9FA] transition-colors min-h-[56px]"
-              onClick={() => {
-                closeMobileMenu();
-                openConsultation();
-              }}
+            <Link
+              href="/uslugi"
+              className="block p-4 rounded-lg text-lg font-medium text-[#2F3E46] hover:bg-[#F8F9FA] transition-colors min-h-[56px]"
+              onClick={closeMobileMenu}
             >
               Услуги
-            </button>
+            </Link>
             <Link
               href="/portfolio"
               className="block p-4 rounded-lg text-lg font-medium text-[#2F3E46] hover:bg-[#F8F9FA] transition-colors min-h-[56px]"

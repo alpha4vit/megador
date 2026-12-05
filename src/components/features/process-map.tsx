@@ -160,6 +160,11 @@ export default function ProcessMap({ steps }: ProcessMapProps) {
                                     <h3 className="text-base font-bold text-[#2F3E46]">
                                         {step.title}
                                     </h3>
+                                    {step.description && (
+                                        <p className="text-xs text-gray-500 mt-1 leading-snug">
+                                            {step.description}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -179,6 +184,13 @@ export default function ProcessMap({ steps }: ProcessMapProps) {
                                 <h3 className="text-lg font-bold text-[#2F3E46] text-center">
                                     {step.title}
                                 </h3>
+
+                                {/* Description */}
+                                {step.description && (
+                                    <p className="text-xs text-gray-500 text-center leading-snug mt-1.5 px-1">
+                                        {step.description}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     );

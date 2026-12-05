@@ -93,6 +93,11 @@ export const Footer = () => {
                   Перегрузочная техника
                 </Link>
               </li>
+              <li>
+                <Link href="/uslugi" className="text-gray-300 hover:text-white transition-colors">
+                  Услуги
+                </Link>
+              </li>
             </ul>
           </div>
 
