@@ -127,7 +127,7 @@ const troubleshootingTabs: {id: string; label: string; items: TroubleshootingIte
     },
 ];
 
-export default function UsLugiPage() {
+export default function ServicesPage() {
     const {openModal} = useFeedbackModal();
     const {projects, hydrated} = useSiteData();
     const [activeTab, setActiveTab] = useState(troubleshootingTabs[0].id);

@@ -208,9 +208,9 @@ export const Header = () => {
               </div>
 
               <Link
-                href="/uslugi"
+                href="/services"
                 className={`transition-colors font-medium ${
-                  pathname === '/uslugi' ? 'text-[#E65F2B]' : 'text-[#2F3E46] hover:text-[#E65F2B]'
+                  pathname === '/services' ? 'text-[#E65F2B]' : 'text-[#2F3E46] hover:text-[#E65F2B]'
                 }`}
               >
                 Услуги
@@ -349,7 +349,7 @@ export const Header = () => {
 
             {/* Other Links */}
             <Link
-              href="/uslugi"
+              href="/services"
               className="block p-4 rounded-lg text-lg font-medium text-[#2F3E46] hover:bg-[#F8F9FA] transition-colors min-h-[56px]"
               onClick={closeMobileMenu}
             >
