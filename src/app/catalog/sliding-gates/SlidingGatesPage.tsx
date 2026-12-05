@@ -11,11 +11,12 @@ import ProductFeaturesSection from '@/components/features/product-features-secti
 import { useFeedbackModal } from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
+import {SparePartsSection} from '@/components/features/spare-parts-section';
 import {formatPrice, projectTitle} from '@/data/types';
 
 export default function SlidingGatesPage() {
     const { openModal } = useFeedbackModal();
-    const { getProjects, hydrated } = useSiteData();
+    const { getProducts, getProjects, hydrated } = useSiteData();
 
     const pricingTiers = [
         {
@@ -120,6 +121,7 @@ export default function SlidingGatesPage() {
     ];
 
     const portfolioItems = getProjects('sliding', true);
+    const components = getProducts('sliding-gates').filter((p) => p.tab === 'COMPONENTS');
 
     const slidingProjects: Project[] = portfolioItems.map((item, index) => ({
         id: index + 1,
@@ -258,12 +260,15 @@ export default function SlidingGatesPage() {
                 cards={slidingFeaturesCards}
             />
 
+            {/* Components & Spare Parts */}
+            <SparePartsSection background='muted' products={components} sectionTitle="Откатные ворота"/>
+
             {/* Portfolio Showcase */}
-            {slidingProjects.length > 0 && <SplitPortfolio background='muted' projects={slidingProjects} />}
+            {slidingProjects.length > 0 && <SplitPortfolio background='white' projects={slidingProjects} />}
 
             {/* CTA Section */}
-            <Section background="white">
-                <Container>
+            <Section background="muted">
+                <Container background="muted">
                     <div className="max-w-3xl mx-auto text-center">
                         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-4">
                             Готовы заказать откатные ворота?

@@ -24,7 +24,11 @@ export type ProductSection =
     | 'automation-sectional'
     | 'roller-gates'
     | 'sun-protection'
-    | 'docking-equipment';
+    | 'docking-equipment'
+    | 'sectional-gates'
+    | 'sliding-gates'
+    | 'swing-gates'
+    | 'barriers';
 
 /** Unified section for completed installations (portfolio + service-page examples). */
 export type ProjectSection = 'sectional' | 'sliding' | 'swing' | 'barriers' | 'roller-gates' | 'sun-protection' | 'docking-equipment';

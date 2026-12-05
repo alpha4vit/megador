@@ -13,6 +13,7 @@ import InstallationMethods from "@/components/features/installationMethods";
 import { useFeedbackModal } from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
+import {SparePartsSection} from '@/components/features/spare-parts-section';
 import {formatPrice, projectTitle} from '@/data/types';
 
 /** Specs are plain strings; a leading 'Label:' fills the grid's label column when present. */
@@ -57,7 +58,12 @@ export default function RollerGatesPage() {
         ],
     };
 
-    const pricingTiers = getProducts('roller-gates').map((item) => ({
+    const rollerCatalogProducts = getProducts('roller-gates');
+    const components = rollerCatalogProducts.filter((p) => p.tab === 'COMPONENTS');
+
+    const pricingTiers = rollerCatalogProducts
+        .filter((item) => item.tab !== 'COMPONENTS')
+        .map((item) => ({
         id: item.id,
         title: item.title,
         subtitle: item.subtitle,
@@ -306,14 +312,17 @@ export default function RollerGatesPage() {
                 </Container>
             </Section>
 
+            {/* Components & Spare Parts */}
+            <SparePartsSection products={components} sectionTitle="Роллетные ворота"/>
+
             {/* Portfolio Showcase */}
-            <Section>
-                    <SplitPortfolio projects={rollerProjects} />
+            <Section background='muted'>
+                    <SplitPortfolio background='muted' projects={rollerProjects} />
             </Section>
 
             {/* CTA Section */}
-            <Section background="muted">
-                <Container background="muted">
+            <Section background="white">
+                <Container background="white">
                     <div className="max-w-3xl mx-auto text-center">
                         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-6">
                             Готовы заказать роллетные ворота?

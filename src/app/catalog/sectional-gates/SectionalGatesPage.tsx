@@ -11,11 +11,12 @@ import ProductPricingGrid from '@/components/features/product-pricing-grid';
 import {useFeedbackModal} from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
+import {SparePartsSection} from '@/components/features/spare-parts-section';
 import {formatPrice, projectTitle} from '@/data/types';
 
 export default function SectionalGatesPage() {
     const { openModal } = useFeedbackModal();
-    const { getProjects, hydrated } = useSiteData();
+    const { getProducts, getProjects, hydrated } = useSiteData();
 
     const colorCollections: ColorCollections = {
         ral: [
@@ -144,6 +145,7 @@ export default function SectionalGatesPage() {
     };
 
     const portfolioItems = getProjects('sectional', true);
+    const components = getProducts('sectional-gates').filter((p) => p.tab === 'COMPONENTS');
 
     const sectionalProjects: Project[] = portfolioItems.map((item, index) => ({
         id: index + 1,
@@ -348,10 +350,13 @@ export default function SectionalGatesPage() {
                 </Container>
             </Section>
 
+            {/* Components & Spare Parts */}
+            <SparePartsSection products={components} sectionTitle="Секционные ворота"/>
+
             {/* Portfolio Showcase */}
-            <Section>
-                <Container>
-                    {sectionalProjects.length > 0 && <SplitPortfolio projects={sectionalProjects} />}
+            <Section background='muted'>
+                <Container background='muted'>
+                    {sectionalProjects.length > 0 && <SplitPortfolio background='muted' projects={sectionalProjects} />}
 
                     {/*<div className="text-center mt-12">*/}
                     {/*    <Button size="lg" variant="outline" className="cta-button-secondary"*/}
@@ -364,8 +369,8 @@ export default function SectionalGatesPage() {
             </Section>
 
             {/* CTA Section */}
-            <Section background="muted">
-                <Container background='muted'>
+            <Section background="white">
+                <Container background='white'>
                     <div className="max-w-3xl mx-auto text-center">
                         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-6">
                             Готовы заказать секционные ворота?

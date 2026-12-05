@@ -12,11 +12,12 @@ import ProductFeaturesSection from '@/components/features/product-features-secti
 import { useFeedbackModal } from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
+import {SparePartsSection} from '@/components/features/spare-parts-section';
 import {formatPrice, projectTitle} from '@/data/types';
 
 export default function BarriersPage() {
     const { openModal } = useFeedbackModal();
-    const { getProjects, hydrated } = useSiteData();
+    const { getProducts, getProjects, hydrated } = useSiteData();
     const [activeBrand, setActiveBrand] = useState('alutech');
 
     const parseSpecsToFeatures = (specs: string[]) => {
@@ -163,6 +164,7 @@ export default function BarriersPage() {
     ];
 
     const portfolioItems = getProjects('barriers', true);
+    const components = getProducts('barriers').filter((p) => p.tab === 'COMPONENTS');
 
     const barrierProjects: Project[] = portfolioItems.map((item, index) => ({
         id: index + 1,
@@ -357,14 +359,17 @@ export default function BarriersPage() {
                 cards={barrierServicesCards}
             />
 
+            {/* Components & Spare Parts */}
+            <SparePartsSection background='muted' products={components} sectionTitle="Шлагбаумы"/>
+
             {/* Portfolio Showcase */}
-            <Section background='muted' className="py-8 lg:py-20">
-                    {barrierProjects.length > 0 && <SplitPortfolio background='muted' projects={barrierProjects} />}
+            <Section background='white' className="py-8 lg:py-20">
+                    {barrierProjects.length > 0 && <SplitPortfolio background='white' projects={barrierProjects} />}
             </Section>
 
             {/* CTA Section */}
-            <Section background="white" className="py-8 lg:py-20">
-                <Container background="white">
+            <Section background="muted" className="py-8 lg:py-20">
+                <Container background="muted">
                     <div className="max-w-3xl mx-auto text-center mt-6 mb-4 lg:mt-16 lg:mb-8">
                         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-6">
                             Готовы заказать автоматический шлагбаум?

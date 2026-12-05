@@ -21,15 +21,22 @@ interface SectionDef {
     /** ProductSection or ProjectSection stored on items. */
     section?: ProductSection | ProjectSection;
     entity: 'products' | 'projects' | 'both';
+    /**
+     * CatalogProduct section that stores this page's spare parts
+     * (tab = 'COMPONENTS'). Enables the "Основные / Комплектующие" sub-tabs.
+     */
+    productSection?: ProductSection;
 }
+
+const COMPONENTS_TAB = 'COMPONENTS';
 
 const SECTIONS: SectionDef[] = [
     {key: 'portfolio', title: 'Портфолио', icon: FolderOpen, kind: 'project', entity: 'projects'},
-    {key: 'sectional', title: 'Секционные ворота', icon: DoorClosed, kind: 'project', section: 'sectional', entity: 'projects'},
-    {key: 'sliding', title: 'Откатные ворота', icon: MoveHorizontal, kind: 'project', section: 'sliding', entity: 'projects'},
-    {key: 'swing', title: 'Распашные ворота', icon: DoorOpen, kind: 'project', section: 'swing', entity: 'projects'},
-    {key: 'barriers', title: 'Шлагбаумы', icon: Fence, kind: 'project', section: 'barriers', entity: 'projects'},
-    {key: 'roller-gates', title: 'Роллетные ворота', icon: Blinds, kind: 'mixed', section: 'roller-gates', entity: 'both'},
+    {key: 'sectional', title: 'Секционные ворота', icon: DoorClosed, kind: 'project', section: 'sectional', entity: 'projects', productSection: 'sectional-gates'},
+    {key: 'sliding', title: 'Откатные ворота', icon: MoveHorizontal, kind: 'project', section: 'sliding', entity: 'projects', productSection: 'sliding-gates'},
+    {key: 'swing', title: 'Распашные ворота', icon: DoorOpen, kind: 'project', section: 'swing', entity: 'projects', productSection: 'swing-gates'},
+    {key: 'barriers', title: 'Шлагбаумы', icon: Fence, kind: 'project', section: 'barriers', entity: 'projects', productSection: 'barriers'},
+    {key: 'roller-gates', title: 'Роллетные ворота', icon: Blinds, kind: 'mixed', section: 'roller-gates', entity: 'both', productSection: 'roller-gates'},
     {key: 'accessories', title: 'Комплектующие', icon: Package, kind: 'product', section: 'accessories', entity: 'products'},
     {key: 'automation-swing', title: 'Автоматика: Распашные', icon: Settings, kind: 'product', section: 'automation-swing', entity: 'products'},
     {key: 'automation-sliding', title: 'Автоматика: Откатные', icon: Settings, kind: 'product', section: 'automation-sliding', entity: 'products'},
@@ -65,6 +72,7 @@ const TAB_LABELS: Record<string, string> = {
     platforms: 'Площадки',
     tambours: 'Тамбуры',
     extras: 'Доп. оборудование',
+    COMPONENTS: 'Комплектующие',
 };
 
 function isProduct(item: ManagedEntity): item is CatalogProduct {
@@ -97,6 +105,7 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
     const {products, projects, saveProduct, saveProject, removeProduct, removeProject, hydrated, error} = useSiteData();
     const [activeKey, setActiveKey] = useState(SECTIONS[0].key);
     const [activeTab, setActiveTab] = useState<string>('all');
+    const [subView, setSubView] = useState<'main' | 'components'>('main');
     const [editing, setEditing] = useState<ManagedEntity | null>(null);
     const [creating, setCreating] = useState(false);
     const [toast, setToast] = useState<{kind: 'success' | 'error'; text: string} | null>(null);
@@ -107,8 +116,14 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
     };
 
     const section = SECTIONS.find((s) => s.key === activeKey)!;
+    const componentsView = !!section.productSection && subView === 'components';
 
     const items = useMemo<ManagedEntity[]>(() => {
+        if (componentsView && section.productSection) {
+            return products.filter(
+                (p) => p.section === section.productSection && p.tab === COMPONENTS_TAB,
+            );
+        }
         if (section.entity === 'products') {
             let list = products.filter((p) => p.section === section.section);
             if (activeTab !== 'all') list = list.filter((p) => p.tab === activeTab);
@@ -117,27 +132,39 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
         if (section.entity === 'both') {
             const prods = products
                 .filter((p) => p.section === section.section)
+                .filter((p) => !section.productSection || p.tab !== COMPONENTS_TAB)
                 .filter((p) => activeTab === 'all' || p.tab === activeTab);
             const projs = projects.filter((p) => p.section === section.section);
             return [...prods, ...projs];
         }
         if (section.section) return projects.filter((p) => p.section === section.section);
         return projects;
-    }, [section, products, projects, activeTab]);
+    }, [section, products, projects, activeTab, componentsView, subView]);
 
     const tabs = useMemo(() => {
         if (section.entity !== 'products' && section.entity !== 'both') return [];
-        const present = new Set(products.filter((p) => p.section === section.section).map((p) => p.tab));
+        const present = new Set(
+            products
+                .filter((p) => p.section === section.section)
+                .filter((p) => !section.productSection || p.tab !== COMPONENTS_TAB)
+                .map((p) => p.tab),
+        );
         const known = (section.section && KNOWN_TABS[section.section as ProductSection]) ?? [];
         known.forEach((t) => present.add(t));
         return [...known.filter((t) => present.has(t)), ...[...present].filter((t) => !known.includes(t))];
     }, [section, products]);
 
-    const editorConfig: EditorConfig = {
-        kind: section.kind,
-        section: section.section,
-        tabs: tabs.map((t) => ({value: t, label: TAB_LABELS[t] ?? t})),
-    };
+    const editorConfig: EditorConfig = componentsView && section.productSection
+        ? {
+            kind: 'product',
+            section: section.productSection,
+            tabs: [{value: COMPONENTS_TAB, label: 'Комплектующие'}],
+        }
+        : {
+            kind: section.kind,
+            section: section.section,
+            tabs: tabs.map((t) => ({value: t, label: TAB_LABELS[t] ?? t})),
+        };
 
     const handleSave = async (entity: ManagedEntity) => {
         try {
@@ -182,19 +209,22 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                     <nav className="flex-1 overflow-x-auto lg:overflow-y-auto lg:overflow-x-hidden p-3 space-y-1">
                         {SECTIONS.map((s) => {
                             const Icon = s.icon;
-                            const count = s.entity === 'products'
-                                ? products.filter((p) => p.section === s.section).length
+                            const componentsCount = s.productSection
+                                ? products.filter((p) => p.section === s.productSection && p.tab === COMPONENTS_TAB).length
+                                : 0;
+                            const count = (s.entity === 'products'
+                                ? products.filter((p) => p.section === s.section && (!s.productSection || p.tab !== COMPONENTS_TAB)).length
                                 : s.entity === 'both'
-                                    ? products.filter((p) => p.section === s.section).length +
+                                    ? products.filter((p) => p.section === s.section && (!s.productSection || p.tab !== COMPONENTS_TAB)).length +
                                       projects.filter((p) => p.section === s.section).length
                                     : s.section
                                         ? projects.filter((p) => p.section === s.section).length
-                                        : projects.length;
+                                        : projects.length) + componentsCount;
                             const active = s.key === activeKey;
                             return (
                                 <button
                                     key={s.key}
-                                    onClick={() => { setActiveKey(s.key); setActiveTab('all'); setCreating(false); setEditing(null); }}
+                                    onClick={() => { setActiveKey(s.key); setActiveTab('all'); setSubView('main'); setCreating(false); setEditing(null); }}
                                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                                         active ? 'bg-[#E65F2B] text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
                                     }`}
@@ -237,8 +267,26 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                         </button>
                     </div>
 
+                    {/* Sub-tabs: main items vs components for gate/barrier sections */}
+                    {section.productSection && (
+                        <div className="flex gap-2 mb-5">
+                            <button
+                                onClick={() => { setSubView('main'); setActiveTab('all'); setCreating(false); setEditing(null); }}
+                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${subView === 'main' ? 'bg-[#E65F2B] text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
+                            >
+                                Основные модели
+                            </button>
+                            <button
+                                onClick={() => { setSubView('components'); setActiveTab('all'); setCreating(false); setEditing(null); }}
+                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${subView === 'components' ? 'bg-[#E65F2B] text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}`}
+                            >
+                                Комплектующие и запчасти
+                            </button>
+                        </div>
+                    )}
+
                     {/* Tab filter for product sections */}
-                    {tabs.length > 0 && section.entity !== 'projects' && (
+                    {!componentsView && tabs.length > 0 && section.entity !== 'projects' && (
                         <div className="flex flex-wrap gap-2 mb-5">
                             <button
                                 onClick={() => setActiveTab('all')}

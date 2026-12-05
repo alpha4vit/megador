@@ -27,11 +27,12 @@ import ProcessMap, {Step} from '@/components/features/process-map';
 import {useFeedbackModal} from '@/contexts/FeedbackModalContext';
 import {useSiteData} from '@/contexts/SiteDataContext';
 import {DataLoading} from '@/components/features/data-loading';
+import {SparePartsSection} from '@/components/features/spare-parts-section';
 import {formatPrice, projectTitle} from '@/data/types';
 
 export default function SwingGatesPage() {
     const {openModal} = useFeedbackModal();
-    const { getProjects, hydrated } = useSiteData();
+    const { getProducts, getProjects, hydrated } = useSiteData();
 
     const gateCategories = [
         {
@@ -204,6 +205,7 @@ export default function SwingGatesPage() {
     ];
 
     const portfolioItems = getProjects('swing', true);
+    const components = getProducts('swing-gates').filter((p) => p.tab === 'COMPONENTS');
 
     const swingProjects: Project[] = portfolioItems.map((item, index) => ({
         id: index + 1,
@@ -487,8 +489,11 @@ export default function SwingGatesPage() {
 
             {/* Trust Section */}
 
+            {/* Components & Spare Parts */}
+            <SparePartsSection products={components} sectionTitle="Распашные ворота"/>
+
             {/* Portfolio Showcase */}
-            {swingProjects.length > 0 && <SplitPortfolio background='white' projects={swingProjects}/>}
+            {swingProjects.length > 0 && <SplitPortfolio background='muted' projects={swingProjects}/>}
 
             {/* Price Lists / Downloads */}
             {/*<Section background="muted">*/}
@@ -526,8 +531,8 @@ export default function SwingGatesPage() {
             {/*</Section>*/}
 
             {/* CTA Section */}
-            <Section background="muted">
-                <Container background='muted'>
+            <Section background="white">
+                <Container background='white'>
                     <div className="max-w-3xl mx-auto text-center">
                         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-6">
                             Готовы заказать распашные ворота?
