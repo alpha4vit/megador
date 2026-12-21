@@ -4,7 +4,7 @@ import {createContext, useCallback, useContext, useEffect, useMemo, useState, ty
 import type {CatalogProduct, PortfolioProject, ProductSection, ProjectSection} from '@/data/types';
 import {
     apiCreateProduct, apiCreateProject, apiDeleteProduct, apiDeleteProject,
-    apiGetProducts, apiGetProjects, apiUpdateProduct, apiUpdateProject,
+    apiGetProducts, apiGetProjects, apiReorderProjects, apiUpdateProduct, apiUpdateProject,
 } from '@/data/apiClient';
 
 interface SiteDataContextValue {
@@ -22,6 +22,8 @@ interface SiteDataContextValue {
     getProjects: (section?: ProjectSection, onlyServicePage?: boolean) => PortfolioProject[];
     saveProject: (project: PortfolioProject) => Promise<void>;
     removeProject: (id: string) => Promise<void>;
+    /** Optimistically reorders projects; [orderedIds] must cover every project id. */
+    reorderProjects: (orderedIds: string[]) => Promise<void>;
     /** Re-fetch everything from the backend. */
     refresh: () => Promise<void>;
 }
@@ -81,10 +83,12 @@ export function SiteDataProvider({children}: {children: ReactNode}) {
             setProducts((prev) => prev.filter((p) => p.id !== id));
         },
         getProjects: (section, onlyServicePage = false) =>
-            projects.filter((p) =>
-                (!section || p.section === section) &&
-                (!onlyServicePage || p.showOnServicePage),
-            ),
+            projects
+                .filter((p) =>
+                    (!section || p.section === section) &&
+                    (!onlyServicePage || p.showOnServicePage),
+                )
+                .sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER)),
         saveProject: async (project) => {
             const saved = isPersisted(project.id)
                 ? await apiUpdateProject(project.id, project)
@@ -94,6 +98,21 @@ export function SiteDataProvider({children}: {children: ReactNode}) {
         removeProject: async (id) => {
             await apiDeleteProject(id);
             setProjects((prev) => prev.filter((p) => p.id !== id));
+        },
+        reorderProjects: async (orderedIds) => {
+            // Optimistic update must also rewrite sortOrder — lists re-sort by it.
+            const rank = new Map(orderedIds.map((id, i) => [id, i]));
+            setProjects((prev) =>
+                [...prev]
+                    .sort((a, b) => (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER))
+                    .map((p, i) => ({...p, sortOrder: (i + 1) * 10})),
+            );
+            try {
+                await apiReorderProjects(orderedIds);
+            } catch (e) {
+                await refresh();
+                throw e;
+            }
         },
         refresh,
     }), [products, projects, hydrated, error, refresh]);

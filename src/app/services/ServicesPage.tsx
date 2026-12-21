@@ -78,7 +78,7 @@ const processSteps: Step[] = [
         icon: CreditCard,
         time: 'По факту',
         title: 'Приёмка и оплата',
-        description: 'Проверка работы во всех режимах, гарантия и удобная оплата — наличными или безналом',
+        description: 'Проверка работы во всех режимах, гарантия и удобные способы оплаты',
     },
 ];
 
@@ -179,7 +179,7 @@ export default function ServicesPage() {
                                 {/* Subtitle */}
                                 <p className="text-lg text-gray-200 lg:text-gray-600 mb-8 leading-relaxed">
                                     Оперативный выезд бригады по Минску и всей Беларуси. Работаем с оборудованием
-                                    ALUTECH, Nice, BFT, DoorHan и Comunello. Любая форма оплаты для физлиц и юрлиц.
+                                    ALUTECH, Nice, BFT, DoorHan и Comunello. Удобные способы оплаты для физлиц и юрлиц.
                                 </p>
 
                                 {/* CTA Button */}
@@ -247,7 +247,7 @@ export default function ServicesPage() {
                                     <p className="text-sm text-gray-600 leading-relaxed mb-5 flex-grow">{service.description}</p>
                                     <Button
                                         variant="outline"
-                                        className="w-full justify-center"
+                                        className="mt-auto h-12! w-full justify-center px-4! py-0! text-sm! leading-snug"
                                         onClick={consultationCta(`[Страница Услуги — ${service.title}]`)}
                                     >
                                         {service.cta}

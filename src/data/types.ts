@@ -28,10 +28,12 @@ export type ProductSection =
     | 'sectional-gates'
     | 'sliding-gates'
     | 'swing-gates'
-    | 'barriers';
+    | 'barriers'
+    | 'fences'
+    | 'wickets';
 
 /** Unified section for completed installations (portfolio + service-page examples). */
-export type ProjectSection = 'sectional' | 'sliding' | 'swing' | 'barriers' | 'roller-gates' | 'sun-protection' | 'docking-equipment';
+export type ProjectSection = 'sectional' | 'sliding' | 'swing' | 'barriers' | 'roller-gates' | 'sun-protection' | 'docking-equipment' | 'fences';
 
 /** Localized Russian names for project sections — used as automatic title fallbacks. */
 export const PROJECT_SECTION_LABELS: Record<ProjectSection, string> = {
@@ -42,6 +44,7 @@ export const PROJECT_SECTION_LABELS: Record<ProjectSection, string> = {
     'roller-gates': 'Роллетные ворота',
     'sun-protection': 'Внешняя солнцезащита',
     'docking-equipment': 'Перегрузочная техника',
+    fences: 'Заборы',
 };
 
 /** A single human-readable specification line, e.g. "До 500 кг" or "Размеры: 4000x2000". */
@@ -136,6 +139,8 @@ export interface PortfolioProject extends Priceable {
     badges: string[];
     /** Show this project in the "Примеры работ" block on its service landing page. */
     showOnServicePage: boolean;
+    /** Manual display order — lower values render first (admin drag-and-drop). */
+    sortOrder: number;
 }
 
 /** Local rendering shape consumed by the product-card grids on public pages. */

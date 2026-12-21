@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {ChevronDown, Cog, Forklift, Menu, Phone, Sun, X} from 'lucide-react';
+import {ChevronDown, Cog, Fence, Forklift, Menu, Phone, Sun, X} from 'lucide-react';
 import {
     BarrierIcon, RemoteIcon, RollerGateIcon, SectionalGateIcon, SlidingGateIcon, SwingGateIcon,
 } from './catalog-icons';
@@ -40,6 +40,18 @@ const catalogItems = [
     icon: BarrierIcon,
     description: 'Nice и Alutech',
     href: '/catalog/barriers',
+  },
+  {
+    title: 'Заборы',
+    icon: Fence,
+    description: 'Штакетник, жалюзи и кованые ограждения',
+    href: '/catalog/fences',
+  },
+  {
+    title: 'Калитки и фурнитура',
+    icon: Fence,
+    description: 'Замки, ручки и комплекты для калиток',
+    href: '/catalog/wickets',
   },
   {
     title: 'Автоматика для секционных ворот',

@@ -219,12 +219,12 @@ export const SplitPortfolio = ({projects, background = 'white'}: SplitPortfolioP
                         </button>
 
                         {/* Carousel Dots */}
-                        <div className="flex justify-center gap-3">
+                        <div className="flex justify-center gap-1.5 sm:gap-3 overflow-hidden">
                             {projects.map((_, index) => (
                                 <button
                                     key={index}
-                                    className={`w-3 h-3 rounded-full transition-all min-w-[12px] min-h-[12px] ${
-                                        index === activePortfolioSlide ? 'bg-[#E65F2B] w-8' : 'bg-gray-300'
+                                    className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-all min-w-[10px] sm:min-w-[12px] min-h-[10px] sm:min-h-[12px] ${
+                                        index === activePortfolioSlide ? 'bg-[#E65F2B] w-5 sm:w-8' : 'bg-gray-300'
                                     }`}
                                     onClick={() => {
                                         if (portfolioCarouselRef.current) {
@@ -274,7 +274,7 @@ export const SplitPortfolio = ({projects, background = 'white'}: SplitPortfolioP
                 {/* Desktop Split View (≥ 1024px) */}
                 <div className="hidden lg:flex flex-col lg:flex-row gap-8 lg:gap-12">
                     {/* Left Side - Sticky Image */}
-                    <div className="md:w-1/2 md:sticky md:top-24 md:self-start h-[400px] md:h-[600px] lg:h-[700px]">
+                    <div className="lg:w-2/3 md:sticky md:top-24 md:self-start h-[400px] md:h-[600px] lg:h-[700px]">
                         <div className="relative w-full h-full rounded-2xl overflow-hidden bg-[#F8F9FA]">
                             {projects.map((project, index) => (
                                 <div
@@ -310,7 +310,7 @@ export const SplitPortfolio = ({projects, background = 'white'}: SplitPortfolioP
                     </div>
 
                     {/* Right Side - Scrollable Content */}
-                    <div className="md:w-1/2 space-y-16 md:space-y-24">
+                    <div className="lg:w-1/3 lg:min-w-0 space-y-16 md:space-y-24">
                         {projects.map((project, index) => (
                             <div
                                 key={project.id}

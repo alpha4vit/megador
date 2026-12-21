@@ -11,6 +11,7 @@ const FALLBACK_IMAGES: Record<ProjectSection, string> = {
     barriers: '/barrier_fallback.jpeg',
     'sun-protection': '/sectional_fallback.jpeg',
     'docking-equipment': '/barrier_fallback.jpeg',
+    fences: '/fences/webp/zabor-dlya-doma-zhalyuzi.webp',
 };
 
 interface PortfolioImageFallbackProps {

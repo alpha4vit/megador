@@ -71,6 +71,11 @@ export function apiDeleteProject(id: string): Promise<void> {
     return request<void>(`/api/v1/portfolio/${id}`, {method: 'DELETE'});
 }
 
+/** Persists a full manual ordering — [ids] must be a permutation of all project ids. */
+export function apiReorderProjects(ids: string[]): Promise<void> {
+    return request<void>('/api/v1/portfolio/reorder', {method: 'PUT', body: JSON.stringify({ids})});
+}
+
 // ---------- Media uploads ----------
 
 export interface UploadedImage {

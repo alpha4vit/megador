@@ -13,4 +13,5 @@ export const PORTFOLIO_FILTERS: { id: ProjectSection | 'ALL'; label: string }[] 
     { id: 'barriers', label: 'Шлагбаумы' },
     { id: 'sun-protection', label: 'Солнцезащита' },
     { id: 'docking-equipment', label: 'Перегрузочная техника' },
+    { id: 'fences', label: 'Заборы' },
 ];

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
     ExternalLink, ImageOff, LayoutDashboard, Plus, Pencil, Trash2, CheckCircle2, AlertCircle, X, LogOut,
     FolderOpen, DoorClosed, MoveHorizontal, DoorOpen, Fence, Package, Settings, Blinds, Sun, Forklift,
+    GripVertical, ChevronsUp, ChevronsDown,
 } from 'lucide-react';
 import type {CatalogProduct, PortfolioProject, ProductSection, ProjectSection} from '@/data/types';
 import {formatPrice, projectTitle} from '@/data/types';
@@ -36,6 +37,9 @@ const SECTIONS: SectionDef[] = [
     {key: 'sliding', title: 'Откатные ворота', icon: MoveHorizontal, kind: 'project', section: 'sliding', entity: 'projects', productSection: 'sliding-gates'},
     {key: 'swing', title: 'Распашные ворота', icon: DoorOpen, kind: 'project', section: 'swing', entity: 'projects', productSection: 'swing-gates'},
     {key: 'barriers', title: 'Шлагбаумы', icon: Fence, kind: 'project', section: 'barriers', entity: 'projects', productSection: 'barriers'},
+    {key: 'fences', title: 'Заборы — материалы', icon: Fence, kind: 'product', section: 'fences', entity: 'products'},
+    {key: 'fences-works', title: 'Заборы — примеры работ', icon: Fence, kind: 'project', section: 'fences', entity: 'projects'},
+    {key: 'wickets', title: 'Калитки и фурнитура', icon: Fence, kind: 'product', section: 'wickets', entity: 'products'},
     {key: 'roller-gates', title: 'Роллетные ворота', icon: Blinds, kind: 'mixed', section: 'roller-gates', entity: 'both', productSection: 'roller-gates'},
     {key: 'accessories', title: 'Комплектующие', icon: Package, kind: 'product', section: 'accessories', entity: 'products'},
     {key: 'automation-swing', title: 'Автоматика: Распашные', icon: Settings, kind: 'product', section: 'automation-swing', entity: 'products'},
@@ -51,6 +55,8 @@ const KNOWN_TABS: Partial<Record<ProductSection, string[]>> = {
     'automation-swing': ['nice', 'alutech'],
     'sun-protection': ['zip', 'cable'],
     'docking-equipment': ['pato', 'levelers', 'shelters', 'platforms', 'tambours', 'extras'],
+    fences: ['shtaketnik', 'zhalyuzi', 'exclusive'],
+    wickets: ['kits', 'locks', 'handles'],
 };
 
 const TAB_LABELS: Record<string, string> = {
@@ -73,6 +79,12 @@ const TAB_LABELS: Record<string, string> = {
     tambours: 'Тамбуры',
     extras: 'Доп. оборудование',
     COMPONENTS: 'Комплектующие',
+    shtaketnik: 'Металлоштакетник',
+    zhalyuzi: 'Заборы-жалюзи',
+    exclusive: 'Эксклюзивные решения',
+    kits: 'Комплекты для калиток',
+    locks: 'Замки и защёлки',
+    handles: 'Ручки и цилиндры',
 };
 
 function isProduct(item: ManagedEntity): item is CatalogProduct {
@@ -102,13 +114,16 @@ function entityThumb(item: ManagedEntity): string | undefined {
 }
 
 export default function AdminPanel({onLogout}: {onLogout: () => void}) {
-    const {products, projects, saveProduct, saveProject, removeProduct, removeProject, hydrated, error} = useSiteData();
+    const {products, projects, saveProduct, saveProject, removeProduct, removeProject, reorderProjects, hydrated, error} = useSiteData();
     const [activeKey, setActiveKey] = useState(SECTIONS[0].key);
     const [activeTab, setActiveTab] = useState<string>('all');
     const [subView, setSubView] = useState<'main' | 'components'>('main');
     const [editing, setEditing] = useState<ManagedEntity | null>(null);
     const [creating, setCreating] = useState(false);
     const [toast, setToast] = useState<{kind: 'success' | 'error'; text: string} | null>(null);
+    const [dragId, setDragId] = useState<string | null>(null);
+    const [dropId, setDropId] = useState<string | null>(null);
+    const [serviceFilter, setServiceFilter] = useState<'all' | 'service'>('all');
 
     const showToast = (kind: 'success' | 'error', text: string) => {
         setToast({kind, text});
@@ -117,6 +132,12 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
 
     const section = SECTIONS.find((s) => s.key === activeKey)!;
     const componentsView = !!section.productSection && subView === 'components';
+
+    /** Projects in manual display order (sortOrder asc, API order as tiebreak). */
+    const sortedProjects = useMemo(
+        () => [...projects].sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER)),
+        [projects],
+    );
 
     const items = useMemo<ManagedEntity[]>(() => {
         if (componentsView && section.productSection) {
@@ -134,12 +155,73 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                 .filter((p) => p.section === section.section)
                 .filter((p) => !section.productSection || p.tab !== COMPONENTS_TAB)
                 .filter((p) => activeTab === 'all' || p.tab === activeTab);
-            const projs = projects.filter((p) => p.section === section.section);
+            const projs = sortedProjects.filter((p) => p.section === section.section);
             return [...prods, ...projs];
         }
-        if (section.section) return projects.filter((p) => p.section === section.section);
-        return projects;
-    }, [section, products, projects, activeTab, componentsView, subView]);
+        const pool = section.section
+            ? sortedProjects.filter((p) => p.section === section.section)
+            : sortedProjects;
+        return serviceFilter === 'service' ? pool.filter((p) => p.showOnServicePage) : pool;
+    }, [section, products, sortedProjects, activeTab, componentsView, subView, serviceFilter]);
+
+    /** Project sections only: total vs service-page-visible counts for the filter control. */
+    const projectScope = useMemo(() => {
+        const pool = section.section
+            ? sortedProjects.filter((p) => p.section === section.section)
+            : sortedProjects;
+        return {total: pool.length, service: pool.filter((p) => p.showOnServicePage).length};
+    }, [section, sortedProjects]);
+    const showServiceFilter = section.entity === 'projects' && !componentsView;
+
+    /** Drag-and-drop reordering is only meaningful for sections that list pure projects. */
+    const canReorder = section.entity === 'projects' && items.length > 0 && items.every(isProject);
+
+    /**
+     * Maps a new order of the currently displayed project ids onto the global
+     * project list: scope items keep their global slots, only their relative
+     * order changes — other sections stay untouched.
+     */
+    const commitScopeOrder = async (newScopeIds: string[]) => {
+        try {
+            const scopeSet = new Set(newScopeIds);
+            const queue = [...newScopeIds];
+            let qi = 0;
+            const fullIds = sortedProjects.map((p) => (scopeSet.has(p.id) ? queue[qi++] : p.id));
+            await reorderProjects(fullIds);
+        } catch (e) {
+            showToast('error', `Ошибка сортировки: ${e instanceof Error ? e.message : 'unknown'}`);
+        }
+    };
+
+    const scopeIds = () => items.map((i) => i.id);
+
+    const moveItem = (id: string, to: 'top' | 'bottom') => {
+        const ids = scopeIds().filter((x) => x !== id);
+        commitScopeOrder(to === 'top' ? [id, ...ids] : [...ids, id]);
+    };
+
+    const handleDrop = (targetId: string) => {
+        if (!dragId || dragId === targetId) return;
+        const ids = scopeIds().filter((x) => x !== dragId);
+        ids.splice(ids.indexOf(targetId), 0, dragId);
+        void commitScopeOrder(ids);
+    };
+
+    /** Ranks of the item being edited: in the general portfolio and on its service page. */
+    const positionInfo = useMemo(() => {
+        if (!editing || !isProject(editing)) return undefined;
+        const portfolioRank = sortedProjects.findIndex((p) => p.id === editing.id) + 1;
+        const serviceList = sortedProjects.filter(
+            (p) => p.section === editing.section && p.showOnServicePage,
+        );
+        const serviceRank = serviceList.findIndex((p) => p.id === editing.id);
+        return {
+            portfolio: {rank: portfolioRank, total: sortedProjects.length},
+            service: editing.showOnServicePage && serviceRank >= 0
+                ? {rank: serviceRank + 1, total: serviceList.length}
+                : ('hidden' as const),
+        };
+    }, [editing, sortedProjects]);
 
     const tabs = useMemo(() => {
         if (section.entity !== 'products' && section.entity !== 'both') return [];
@@ -224,7 +306,7 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                             return (
                                 <button
                                     key={s.key}
-                                    onClick={() => { setActiveKey(s.key); setActiveTab('all'); setSubView('main'); setCreating(false); setEditing(null); }}
+                                    onClick={() => { setActiveKey(s.key); setActiveTab('all'); setSubView('main'); setServiceFilter('all'); setCreating(false); setEditing(null); }}
                                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                                         active ? 'bg-[#E65F2B] text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
                                     }`}
@@ -257,7 +339,33 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                         <div>
                             <h1 className="text-2xl font-bold text-[#2F3E46]">{section.title}</h1>
-                            <p className="text-sm text-gray-500 mt-0.5">{items.length} элементов</p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-0.5">
+                                <p className="text-sm text-gray-500">
+                                    {serviceFilter === 'service' && showServiceFilter
+                                        ? `${items.length} из ${projectScope.total} элементов`
+                                        : `${items.length} элементов`}
+                                </p>
+                                {showServiceFilter && (
+                                    <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                                        <button
+                                            onClick={() => setServiceFilter('all')}
+                                            className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                                                serviceFilter === 'all' ? 'bg-white text-[#2F3E46] shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                                            }`}
+                                        >
+                                            Все ({projectScope.total})
+                                        </button>
+                                        <button
+                                            onClick={() => setServiceFilter('service')}
+                                            className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                                                serviceFilter === 'service' ? 'bg-white text-[#2F3E46] shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                                            }`}
+                                        >
+                                            На странице услуги ({projectScope.service})
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         <button
                             onClick={openCreate}
@@ -318,8 +426,54 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                         <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
                             {items.map((item) => {
                                 const thumb = entityThumb(item);
+                                const isDragging = dragId === item.id;
+                                const isDropTarget = dropId === item.id && dragId !== null && dragId !== item.id;
                                 return (
-                                    <div key={item.id} className="flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3">
+                                    <div
+                                        key={item.id}
+                                        data-row-id={item.id}
+                                        className={`flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3 transition-opacity ${
+                                            isDragging ? 'opacity-40' : ''
+                                        } ${isDropTarget ? 'shadow-[inset_0_2px_0_0_#E65F2B]' : ''}`}
+                                    >
+                                        {canReorder && (
+                                            <button
+                                                type="button"
+                                                className="p-1 -ml-1 text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing flex-shrink-0 touch-none select-none"
+                                                aria-label="Перетащить для изменения порядка"
+                                                title="Перетащите, чтобы изменить порядок"
+                                                onPointerDown={(e) => {
+                                                    e.preventDefault();
+                                                    e.currentTarget.setPointerCapture(e.pointerId);
+                                                    setDragId(item.id);
+                                                    setDropId(null);
+                                                }}
+                                                onPointerMove={(e) => {
+                                                    if (dragId !== item.id) return;
+                                                    const row = document
+                                                        .elementFromPoint(e.clientX, e.clientY)
+                                                        ?.closest('[data-row-id]');
+                                                    const target = row?.getAttribute('data-row-id');
+                                                    setDropId(target && target !== item.id ? target : null);
+                                                }}
+                                                onPointerUp={(e) => {
+                                                    if (dragId !== item.id) return;
+                                                    const row = document
+                                                        .elementFromPoint(e.clientX, e.clientY)
+                                                        ?.closest('[data-row-id]');
+                                                    const target = row?.getAttribute('data-row-id');
+                                                    if (target && target !== item.id) handleDrop(target);
+                                                    setDragId(null);
+                                                    setDropId(null);
+                                                }}
+                                                onPointerCancel={() => {
+                                                    setDragId(null);
+                                                    setDropId(null);
+                                                }}
+                                            >
+                                                <GripVertical className="w-4 h-4"/>
+                                            </button>
+                                        )}
                                         <div className="w-14 h-14 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
                                             {thumb ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
@@ -345,6 +499,26 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                                             {formatPrice(item)}
                                         </span>
                                         <div className="flex items-center gap-1">
+                                            {canReorder && (
+                                                <>
+                                                    <button
+                                                        onClick={() => moveItem(item.id, 'top')}
+                                                        className="p-2 text-gray-400 hover:text-[#2F3E46] hover:bg-gray-100 rounded-lg transition-colors"
+                                                        aria-label="В самый верх"
+                                                        title="В самый верх"
+                                                    >
+                                                        <ChevronsUp className="w-4 h-4"/>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => moveItem(item.id, 'bottom')}
+                                                        className="p-2 text-gray-400 hover:text-[#2F3E46] hover:bg-gray-100 rounded-lg transition-colors"
+                                                        aria-label="В самый низ"
+                                                        title="В самый низ"
+                                                    >
+                                                        <ChevronsDown className="w-4 h-4"/>
+                                                    </button>
+                                                </>
+                                            )}
                                             <button
                                                 onClick={() => { setEditing(item); setCreating(false); }}
                                                 className="p-2 text-gray-400 hover:text-[#2F3E46] hover:bg-gray-100 rounded-lg transition-colors"
@@ -374,6 +548,7 @@ export default function AdminPanel({onLogout}: {onLogout: () => void}) {
                     key={editing?.id ?? `new-${section.key}`}
                     config={editorConfig}
                     initial={editing}
+                    position={positionInfo}
                     onSave={handleSave}
                     onClose={() => { setEditing(null); setCreating(false); }}
                 />

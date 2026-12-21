@@ -17,10 +17,17 @@ export interface EditorConfig {
     tabs?: {value: string; label: string}[];
 }
 
+export interface ItemPosition {
+    portfolio: {rank: number; total: number};
+    service: {rank: number; total: number} | 'hidden';
+}
+
 interface ItemEditorProps {
     config: EditorConfig;
     /** Existing entity to edit, or null to create. */
     initial: CatalogProduct | PortfolioProject | null;
+    /** Current display ranks — shown for existing portfolio projects only. */
+    position?: ItemPosition;
     onSave: (entity: CatalogProduct | PortfolioProject) => void;
     onClose: () => void;
 }
@@ -72,10 +79,11 @@ function defaultProject(section: ProjectSection): PortfolioProject {
         coordinates: null,
         badges: [],
         showOnServicePage: false,
+        sortOrder: 0,
     };
 }
 
-export function ItemEditor({config, initial, onSave, onClose}: ItemEditorProps) {
+export function ItemEditor({config, initial, position, onSave, onClose}: ItemEditorProps) {
     const resolvedKind: 'product' | 'project' = initial
         ? ('tab' in initial ? 'product' : 'project')
         : config.kind === 'product' ? 'product' : 'project';
@@ -203,6 +211,23 @@ export function ItemEditor({config, initial, onSave, onClose}: ItemEditorProps) 
                                 <TextArea value={(draft as CatalogProduct).description ?? ''} onChange={(e) => patch({description: e.target.value || undefined})} placeholder="Подробное описание для карточки товара"/>
                             </Field>
                         </>
+                    )}
+
+                    {isProject && position && (
+                        <div className="rounded-lg border border-gray-200 bg-[#F8F9FA] px-4 py-3 text-xs text-gray-600 space-y-1">
+                            <p>
+                                Позиция в общем портфолио:{' '}
+                                <span className="font-bold text-[#2F3E46]">#{position.portfolio.rank} из {position.portfolio.total}</span>
+                            </p>
+                            <p>
+                                На странице услуги:{' '}
+                                {position.service === 'hidden' ? (
+                                    <span className="font-semibold text-gray-500">не отображается</span>
+                                ) : (
+                                    <span className="font-bold text-[#2F3E46]">#{position.service.rank} из {position.service.total}</span>
+                                )}
+                            </p>
+                        </div>
                     )}
 
                     {isProject && (
