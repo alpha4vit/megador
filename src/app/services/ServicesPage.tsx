@@ -13,8 +13,7 @@ import {Container} from '@/components/ui/container';
 import ProcessMap, {type Step} from '@/components/features/process-map';
 import {useFeedbackModal} from '@/contexts/FeedbackModalContext';
 
-const HERO_IMAGE = '/main/webp/main-preview.webp';
-const SERVICES_PREVIEW_IMAGE = '/services/services-preview.webp';
+const HERO_IMAGE = '/services/services-preview.webp';
 
 const heroBadges = [
     'Оригинальные комплектующие',
@@ -152,7 +151,7 @@ export default function ServicesPage() {
                                 src={HERO_IMAGE}
                                 className="absolute inset-0 object-cover opacity-60 max-lg:block hidden z-0 pointer-events-none sm:rounded-2xl"
                                 style={{width: '100%', height: '100%'}}
-                                alt="Сервисное обслуживание ворот Mobile Backdrop"
+                                alt="Сервисное обслуживание ворот"
                             />
 
                             {/* Gradient overlay */}
@@ -221,24 +220,16 @@ export default function ServicesPage() {
             {/* Core Service Directions */}
             <Section background="muted" className="py-8 lg:py-16">
                 <Container background="muted">
-                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 lg:gap-12 items-center mb-10 lg:mb-14">
-                        <div className="text-center lg:text-left max-w-3xl mx-auto lg:mx-0 px-4 mt-6">
-                            <h2
-                                className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-4"
-                                style={{fontFamily: 'var(--font-montserrat)'}}
-                            >
-                                Направления работ
-                            </h2>
-                            <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-                                Полный цикл сервиса: от диагностики до оригинальных запчастей и актов для страховой
-                            </p>
-                        </div>
-                        <img draggable={false}
-                            src={SERVICES_PREVIEW_IMAGE}
-                            alt="Сервисное обслуживание ворот Megador"
-                            className="mx-auto lg:mx-0 w-44 sm:w-52 lg:w-56 xl:w-60 aspect-[3/4] object-cover rounded-2xl shadow-lg"
-                            loading="lazy"
-                        />
+                    <div className="text-center max-w-3xl mx-auto px-4 mt-6 mb-8 lg:mt-16 lg:mb-12">
+                        <h2
+                            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#2F3E46] mb-4"
+                            style={{fontFamily: 'var(--font-montserrat)'}}
+                        >
+                            Направления работ
+                        </h2>
+                        <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
+                            Полный цикл сервиса: от диагностики до оригинальных запчастей и актов для страховой
+                        </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
